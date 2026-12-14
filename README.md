@@ -1,120 +1,204 @@
-# Aplikasi Sekolah Damartek — MVP Portal Siswa
+# Siakad Islamic (Sekolah Pintar)
 
-Starter aplikasi berbasis PHP 8 + MySQL/MariaDB dengan frontend portal siswa bergaya mobile app dan backend responsif bergaya AdminLTE.
+Sistem informasi akademik sekolah Islam berbasis PHP 8 + MySQL/MariaDB. Satu instalasi melayani banyak sekolah (multi-tenant SaaS): sekolah baru cukup didaftarkan dari panel **Damartek**, tanpa database baru dan tanpa unggah ulang kode. Tampilan admin bergaya dashboard, sedangkan portal siswa dan orang tua bergaya aplikasi HP (PWA, bisa dipasang di Android dan iPhone).
 
-## Menjalankan di XAMPP (tanpa membuka halaman install)
-1. Ekstrak folder `aplikasi_sekolah_damartek` ke `C:\xampp\htdocs\`.
-2. Jalankan Apache dan MySQL di XAMPP.
-3. Buka `http://localhost/aplikasi_sekolah_damartek/`.
-4. Database dan tabel akan dibuat otomatis saat pertama dibuka jika user database memiliki izin membuat database/tabel.
-5. Login awal: `admin` / `Admin123!`.
+> Semua gambar di bawah diambil dari aplikasi ini dengan **data demo fiktif**, bukan data siswa sungguhan.
 
-Konfigurasi lokal tersedia di `config/config.php`. Untuk XAMPP standar username database `root` dan password kosong. Ubah konfigurasi tersebut jika lingkungan Kakang berbeda. Jika akun MySQL tidak boleh membuat database, buat database `sekolah_damartek` melalui phpMyAdmin lalu import `database/schema.sql`.
+## Fitur utama
 
-## Fitur starter
-- Login/logout, session regeneration, password hashing, CSRF pada formulir, audit log dasar.
-- Menu berdasarkan role.
-- Dashboard backend dan portal siswa mobile-first dengan bottom navigation.
-- Data master dasar: siswa, kelas, mata pelajaran, pengumuman.
-- Tampilan daftar untuk guru, jadwal, presensi, materi, tugas, ujian, dan pengguna.
-- Struktur tabel tambahan untuk nilai, BK, tabungan, produk kantin, SPMB, perpustakaan, dan ekstrakurikuler.
+- **Multi-sekolah (SaaS)**: tiap sekolah punya alamat, tema, fitur aktif, dan masa langganan sendiri.
+- **Data master**: siswa, guru & staff, kelas & jurusan, mata pelajaran, jadwal.
+- **Presensi**: GPS + foto, absensi QR, rekap kehadiran, notifikasi ke orang tua.
+- **Pembelajaran**: LMS & materi, tugas & pengumpulan, bank soal & remidi, ujian CBT, forum kelas.
+- **Akademik**: nilai & e-Raport, kurikulum, periode, jurnal mengajar, kenaikan kelas.
+- **Kesiswaan**: profil, kartu pelajar ber-QR, mutasi, cuti, alumni & tracer, BK, ekstrakurikuler.
+- **Mutabaah yaumiyah & hafalan**: siswa mencatat ibadah harian dan setoran hafalan (surah, ayat, juz, halaman), mengirim laporan ke guru, lalu guru memeriksa dan mencetak laporannya.
+- **Keuangan**: tagihan, verifikasi bukti transfer, tunggakan & pengingat, potongan/beasiswa, pengeluaran, tabungan siswa, E-Kantin.
+- **Kepegawaian**: data pegawai, absensi, izin & cuti, penilaian kinerja, beban mengajar.
+- **PPDB online**: pendaftaran, verifikasi berkas, pengumuman.
+- **Administrasi**: laporan & statistik, arsip surat, impor Excel, cadangan data, hak akses per peran, notifikasi.
 
-## Penting
-Portal menampilkan data terkait akun bila data siswa memiliki `user_id` yang terhubung ke akun login (atau NISN cocok dengan username). Menu yang belum memiliki alur transaksi lengkap tetap merupakan kerangka awal dan belum boleh dipakai sebagai sistem produksi tanpa implementasi, pengujian, serta review keamanan lanjutan. Fitur WhatsApp Gateway, CBT penuh, e-wallet, face recognition, rapor PDF, workflow SPMB penuh, dan E-Kantin checkout belum selesai.
+## Galeri fitur
 
-Segera ganti password demo. Jangan gunakan data pribadi siswa nyata pada server publik sebelum keamanan dan privasi ditinjau.
+### Login & Dashboard
 
-## Pembaruan Sekolah Pintar
-- **Biodata siswa**: tempat lahir, tanggal lahir, jenis kelamin, golongan darah, nama ayah, dan nama ibu pada form tambah/edit dan tabel Data Siswa, serta kartu Biodata di portal siswa. Kolom baru dibuat otomatis (atau jalankan `database/update_biodata_siswa.sql`).
-- **PWA "Sekolah Pintar"**: `manifest.json`, `sw.js`, `offline.html`, ikon di `assets/icons/`. Siswa dapat memasang aplikasi dari tombol "Pasang aplikasi" di halaman login/portal (butuh HTTPS). Halaman PHP selalu diambil dari server; hanya CSS/JS/ikon yang di-cache.
-  - Popup di tengah layar HP (`assets/js/pwa.js`) pada halaman login, daftar, dan portal siswa: Android/Chrome menampilkan tombol **Install sekarang**; browser tanpa tombol install (Samsung Internet, Firefox) dan **iPhone/iPad** menampilkan panduan langkah demi langkah (iPhone: Bagikan → Tambah ke Layar Utama). Bila ditutup, popup muncul lagi setelah 24 jam.
-  - Versi iPhone: ikon 180×180, layar pembuka (splash) untuk iPhone SE s.d. iPhone 16 Pro Max di `assets/icons/splash/`, judul & status bar aplikasi.
-  - Popup **izin akses** (lokasi/GPS, kamera, notifikasi) muncul setelah aplikasi dipasang dan saat pertama dibuka dari layar utama; bisa dibuka lagi lewat tombol "Izin akses aplikasi" di portal. Browser selalu meminta persetujuan pengguna — izin tidak bisa diberikan otomatis.
-  - `.htaccess` mengirim header `Permissions-Policy` (kamera & lokasi untuk situs ini). `sw.js` sudah siap menampilkan notifikasi push, tetapi pengiriman push dari server belum dipasang.
-- **Favicon** dari logo Sekolah Pintar di semua halaman.
-- **Mutabaah & Hafalan (guru)**: tab *Input mutabaah* untuk menambah, mengubah, dan menghapus catatan ibadah harian siswa per kelas/siswa/tanggal; tab *Hafalan* kini punya riwayat setoran dengan tombol Edit dan Hapus.
-- **Tombol mata** untuk menampilkan/menyembunyikan sandi pada semua kolom password (login, daftar, form admin).
+| Halaman login | Dashboard admin |
+|---|---|
+| <img src="docs/screenshots/00-login.png" alt="Halaman login"> | <img src="docs/screenshots/01-dashboard-admin.png" alt="Dashboard admin"> |
 
+| Dashboard guru |
+|---|
+| <img src="docs/screenshots/49-dashboard-guru.png" alt="Dashboard guru"> |
 
-## Fitur tambahan revisi
-- Login mobile-first.
-- Registrasi akun siswa publik dengan password/repassword dan persetujuan admin.
-- Admin dapat menetapkan role, menyetujui/menolak pendaftaran, dan mengaktifkan/menonaktifkan akun.
-- Form Data Siswa dapat membuat akun login.
-- Menu Data Siswa menyediakan formulir tambah kelas/jurusan, sementara menu Kelas & Jurusan tetap tersedia.
-- Data Guru & Staff mendukung tambah, edit, role login, password/repassword, dan status aktif/keluar/dipecat/nonaktif.
+### Data Master
 
-## Pembaruan V5
-- Ikon lonceng notifikasi admin, daftar notifikasi, Tandai Dibaca, hapus per item, dan Clear All.
-- Input yang berhasil melalui modul admin menghasilkan notifikasi; pendaftaran akun dan permintaan lupa password juga mengirim notifikasi.
-- Admin dapat mengubah password dari notifikasi lupa password jika identitas cocok dengan akun yang terdaftar.
-- Email ditambahkan pada formulir dan tabel Data Siswa.
-- Menu Mata Pelajaran terpisah dihilangkan. Mata pelajaran dan guru mapel dikelola dari Jadwal Pelajaran dengan fungsi tambah, edit, dan hapus.
-- Kelas & Jurusan memiliki fungsi tambah, edit, dan hapus.
-- Kolom/tabel baru dibuat otomatis melalui auto_setup saat aplikasi dijalankan dengan izin database yang sesuai.
+| Data siswa | Data guru & staff |
+|---|---|
+| <img src="docs/screenshots/02-data-siswa.png" alt="Data siswa"> | <img src="docs/screenshots/03-data-guru.png" alt="Data guru & staff"> |
 
+| Kelas & jurusan | Jadwal pelajaran |
+|---|---|
+| <img src="docs/screenshots/04-kelas-jurusan.png" alt="Kelas & jurusan"> | <img src="docs/screenshots/05-jadwal-pelajaran.png" alt="Jadwal pelajaran"> |
 
-## Fitur tambahan V6
-- Form edit siswa mendukung pembaruan username dan reset password login dengan repassword.
-- Wali kelas dan guru mapel dipilih dari Data Guru & Staff yang aktif.
-- Presensi kelas per tanggal: Masuk, Alpa, atau Sakit; alasan sakit wajib diisi dan dapat dilihat superadmin.
-- Presensi siswa mandiri menggunakan foto selfie, GPS, radius lokasi sekolah, serta tombol Masuk dan Pulang. Admin harus mengatur alamat, koordinat latitude/longitude, dan radius pada menu Presensi.
-- LMS & Materi mendukung tambah, edit, hapus, detail pembelajaran, kelas/jurusan, mata pelajaran, dan tautan file/video.
+### Presensi
 
-Catatan: akses kamera/GPS pada browser produksi membutuhkan HTTPS (kecuali localhost). Ambil koordinat di sekolah melalui tombol GPS pada pengaturan lokasi agar validasi jarak sesuai lokasi sekolah.
+| Presensi siswa (GPS & foto) | Absensi QR & rekap |
+|---|---|
+| <img src="docs/screenshots/06-presensi.png" alt="Presensi siswa (GPS & foto)"> | <img src="docs/screenshots/31-absensi-qr.png" alt="Absensi QR & rekap"> |
 
+### Pembelajaran (LMS)
 
-## Alur LMS & Soal Pilihan Ganda (V8)
-1. Admin membuat kelas di menu **Kelas & Jurusan**.
-2. Admin menambahkan mata pelajaran melalui **Jadwal Pelajaran** (pilihan mata pelajaran tersimpan di daftar master).
-3. Guru/admin membuka **Soal Pilihan Ganda** lalu membuat materi/kuis dengan judul, kelas, mata pelajaran, dan urutan materi.
-4. Pada baris materi, pilih **Tambah soal**. Isi pertanyaan, pilihan A-D, dan kunci jawaban. Ulangi untuk setiap pertanyaan.
-5. Siswa masuk menggunakan akun yang terhubung dengan data siswa dan kelasnya, lalu membuka **Soal Pilihan Ganda**. Kuis hanya menampilkan materi untuk kelas siswa.
-6. Siswa mengirim jawaban. Nilai dihitung otomatis dari kunci jawaban. Nilai di bawah 60 berarti **Remidi**; nilai minimal 60 berarti **Lanjut** dan materi berikutnya terbuka.
-7. Guru, admin TU, dan superadmin melihat tabel **Monitoring hasil siswa** pada halaman Soal Pilihan Ganda. Tabel mencatat nilai, status lanjut/remidi, total percobaan, dan jumlah percobaan bernilai di bawah 60.
-8. Jika daftar kelas atau mata pelajaran belum muncul, isi dahulu menu **Kelas & Jurusan** dan **Jadwal Pelajaran**. Menu master terpisah tidak perlu dipakai untuk membuat kuis.
+| LMS & materi | Bank soal & remidi |
+|---|---|
+| <img src="docs/screenshots/07-lms-materi.png" alt="LMS & materi"> | <img src="docs/screenshots/08-soal-pilihan-ganda.png" alt="Bank soal & remidi"> |
 
+| Tugas | Tugas & pengumpulan |
+|---|---|
+| <img src="docs/screenshots/09-tugas.png" alt="Tugas"> | <img src="docs/screenshots/29-tugas-pengumpulan.png" alt="Tugas & pengumpulan"> |
 
-## Sinkronisasi kelas/jurusan LMS (V10)
-- Data kelas dan jurusan pada formulir LMS & Materi diambil langsung dari menu Kelas & Jurusan.
-- Nilai yang disimpan sebagai kunci kelas menggunakan nama kelas kanonis (`classes.name`), sama dengan data kelas siswa.
-- Soal Pilihan Ganda mengambil kelas dari materi LMS sehingga kuis terikat ke kelas yang sama.
-- Saat aplikasi dibuka, migrasi ringan menormalkan data lama yang menyimpan label gabungan seperti `X RPL` menjadi nama kelas `X` jika cocok dengan tabel Kelas & Jurusan.
+| Ujian CBT | Forum kelas |
+|---|---|
+| <img src="docs/screenshots/10-ujian-cbt.png" alt="Ujian CBT"> | <img src="docs/screenshots/30-forum-kelas.png" alt="Forum kelas"> |
 
+### Akademik & Nilai
 
-## Hak Akses Fitur per Peran
-- Superadmin membuka menu **Hak Akses Fitur per Peran**.
-- Centang fitur yang diperbolehkan untuk Guru, Staf, Guru BK, dan Bendahara, lalu tekan Simpan.
-- Matriks disimpan dalam tabel `role_permissions`; tabel dibuat otomatis saat `auto_setup` aktif.
-- Akses diperiksa pada menu dan saat membuka halaman modul langsung. Superadmin selalu memiliki akses penuh.
+| Nilai & e-Raport | Akademik & nilai |
+|---|---|
+| <img src="docs/screenshots/11-nilai-eraport.png" alt="Nilai & e-Raport"> | <img src="docs/screenshots/21-akademik-nilai.png" alt="Akademik & nilai"> |
 
+| Rapor | Kurikulum |
+|---|---|
+| <img src="docs/screenshots/22-akademik-rapor.png" alt="Rapor"> | <img src="docs/screenshots/23-akademik-kurikulum.png" alt="Kurikulum"> |
 
-## Pembaruan sistem bank soal dan remidi per mata pelajaran
-- Guru/admin menambahkan setiap judul materi LMS & Materi ke bank soal, lalu menambah banyak soal pilihan ganda pada judul tersebut.
-- Siswa tidak mengerjakan kuis terpisah untuk setiap judul materi. Portal siswa menggabungkan seluruh soal dari semua judul yang memiliki kelas dan mata pelajaran yang sama menjadi satu latihan mata pelajaran.
-- Pertanyaan dan urutan pilihan jawaban diacak saat latihan dimulai.
-- Nilai dihitung dari jumlah jawaban benar. Nilai minimal lulus adalah 60; di bawah 60 berstatus remidi dan siswa dapat mengulang seluruh kumpulan soal mata pelajaran tersebut.
-- Nilai terbaik dan status lulus disimpan per siswa, kelas, dan mata pelajaran. Riwayat percobaan serta jumlah remidi (<60) tersedia di monitoring guru/admin.
-- Tabel `subject_quiz_attempts` dan `subject_quiz_progress` dibuat otomatis oleh `quiz.php` saat pertama kali dibuka. Tabel lama tidak dihapus agar riwayat versi sebelumnya tidak ikut terhapus.
+| Jurnal mengajar |
+|---|
+| <img src="docs/screenshots/24-akademik-jurnal.png" alt="Jurnal mengajar"> |
 
-### Alur singkat guru
-1. Pastikan kelas dan mata pelajaran tersedia pada Kelas & Jurusan / Jadwal Pelajaran.
-2. Buat banyak judul di LMS & Materi untuk kelas dan mata pelajaran yang sama.
-3. Buka Bank Soal & Remidi, tambahkan setiap judul materi ke bank soal.
-4. Pada setiap judul, tambahkan pertanyaan, pilihan A-D, dan kunci jawaban. Semua soal akan digabungkan untuk siswa berdasarkan kelas + mata pelajaran.
-5. Pantau nilai, jumlah percobaan, jumlah remidi, dan status siswa pada tabel Monitoring siswa dan remidi.
+### Kesiswaan
 
-Catatan: uji terlebih dahulu pada salinan database. Perubahan ini menggunakan tabel hasil baru untuk pencatatan per mata pelajaran; data hasil kuis versi lama tetap tersimpan pada tabel lama dan tidak otomatis dikonversi.
+| Profil kesiswaan | Kartu pelajar |
+|---|---|
+| <img src="docs/screenshots/25-kesiswaan.png" alt="Profil kesiswaan"> | <img src="docs/screenshots/26-kesiswaan-kartu.png" alt="Kartu pelajar"> |
 
+| Mutasi siswa | Alumni & tracer |
+|---|---|
+| <img src="docs/screenshots/27-kesiswaan-mutasi.png" alt="Mutasi siswa"> | <img src="docs/screenshots/28-kesiswaan-alumni.png" alt="Alumni & tracer"> |
 
-## Pembaruan V12 — Master Mata Pelajaran dan Pengelompokan LMS
-- Menu **Mata Pelajaran** menyediakan tambah, edit, dan hapus nama/kode mapel.
-- Daftar mapel lama otomatis disalin ke master `subjects` dari LMS, tugas, ujian, nilai, dan bank soal saat migrasi berjalan.
-- Form LMS & Materi menggunakan pilihan mata pelajaran dari master, bukan mengetik bebas.
-- Daftar LMS & Materi ditampilkan dalam kelompok terpisah berdasarkan mata pelajaran; setiap kelompok berisi judul materi dari mapel tersebut.
-- Mengedit nama mapel memperbarui nama mapel pada materi dan modul penilaian terkait. Menghapus mapel tidak menghapus isi materi; referensi mapel pada modul terkait dikosongkan.
-- Hak menu Mata Pelajaran tersedia untuk superadmin, admin TU, dan operator.
+| Bimbingan konseling | Ekstrakurikuler |
+|---|---|
+| <img src="docs/screenshots/12-bimbingan-konseling.png" alt="Bimbingan konseling"> | <img src="docs/screenshots/18-ekstrakurikuler.png" alt="Ekstrakurikuler"> |
 
-## Perbaikan sesi formulir (CSRF)
+### Mutabaah Yaumiyah & Hafalan (Guru)
 
-Versi ini memakai cookie sesi khusus `LMSGREENSESSID`, atribut cookie `HttpOnly` dan `SameSite=Lax`, serta cache-control `no-store` untuk halaman PHP agar sesi LMS tidak bertabrakan dengan aplikasi PHP lain pada host yang sama dan formulir tidak dipulihkan dari cache usang. Buka LMS dengan URL/host yang sama dan HTTPS secara konsisten. Setelah mengunggah versi ini, masuk kembali jika diminta. Jika ada formulir yang sudah lama terbuka sebelum pembaruan, muat ulang formulir sebelum mengirim.
+| Mutabaah & hafalan (guru) | Laporan mutabaah masuk |
+|---|---|
+| <img src="docs/screenshots/47-mutabaah-guru.png" alt="Mutabaah & hafalan (guru)"> | <img src="docs/screenshots/48-mutabaah-laporan-guru.png" alt="Laporan mutabaah masuk"> |
+
+### Keuangan
+
+| Tagihan & pembayaran | Tunggakan & pengingat |
+|---|---|
+| <img src="docs/screenshots/32-keuangan.png" alt="Tagihan & pembayaran"> | <img src="docs/screenshots/33-keuangan-tunggakan.png" alt="Tunggakan & pengingat"> |
+
+| Pengeluaran | Daftar tagihan |
+|---|---|
+| <img src="docs/screenshots/34-keuangan-pengeluaran.png" alt="Pengeluaran"> | <img src="docs/screenshots/13-tagihan-pembayaran.png" alt="Daftar tagihan"> |
+
+| Tabungan siswa | E-Kantin |
+|---|---|
+| <img src="docs/screenshots/14-tabungan-siswa.png" alt="Tabungan siswa"> | <img src="docs/screenshots/15-e-kantin.png" alt="E-Kantin"> |
+
+### Kepegawaian
+
+| Data pegawai | Absensi pegawai |
+|---|---|
+| <img src="docs/screenshots/35-kepegawaian.png" alt="Data pegawai"> | <img src="docs/screenshots/36-kepegawaian-absensi.png" alt="Absensi pegawai"> |
+
+| Penilaian kinerja |
+|---|
+| <img src="docs/screenshots/37-kepegawaian-kinerja.png" alt="Penilaian kinerja"> |
+
+### PPDB / Penerimaan Siswa Baru
+
+| PPDB online | SPMB / PPDB |
+|---|---|
+| <img src="docs/screenshots/40-ppdb-online.png" alt="PPDB online"> | <img src="docs/screenshots/16-spmb-ppdb.png" alt="SPMB / PPDB"> |
+
+### Laporan & Administrasi
+
+| Laporan & statistik | Laporan kehadiran |
+|---|---|
+| <img src="docs/screenshots/38-laporan-statistik.png" alt="Laporan & statistik"> | <img src="docs/screenshots/39-laporan-kehadiran.png" alt="Laporan kehadiran"> |
+
+| Perpustakaan | Berita & pengumuman |
+|---|---|
+| <img src="docs/screenshots/17-perpustakaan.png" alt="Perpustakaan"> | <img src="docs/screenshots/19-berita-pengumuman.png" alt="Berita & pengumuman"> |
+
+| Arsip surat | Impor data Excel |
+|---|---|
+| <img src="docs/screenshots/20-arsip-surat.png" alt="Arsip surat"> | <img src="docs/screenshots/41-impor-excel.png" alt="Impor data Excel"> |
+
+| Cadangan data |
+|---|
+| <img src="docs/screenshots/42-cadangan-data.png" alt="Cadangan data"> |
+
+### Pengaturan
+
+| Pengguna, pendaftaran & role | Pengaturan sekolah |
+|---|---|
+| <img src="docs/screenshots/43-pengguna.png" alt="Pengguna, pendaftaran & role"> | <img src="docs/screenshots/44-pengaturan-sekolah.png" alt="Pengaturan sekolah"> |
+
+| Hak akses fitur per peran | Notifikasi admin |
+|---|---|
+| <img src="docs/screenshots/45-hak-akses-peran.png" alt="Hak akses fitur per peran"> | <img src="docs/screenshots/46-notifikasi-admin.png" alt="Notifikasi admin"> |
+
+### Portal Siswa (mobile)
+
+| Beranda siswa | Jadwal | Nilai | Tugas | Tagihan | Daftar akun siswa |
+|---|---|---|---|---|---|
+| <img src="docs/screenshots/50-portal-siswa.png" width="200" alt="Beranda siswa"> | <img src="docs/screenshots/57-siswa-jadwal.png" width="200" alt="Jadwal"> | <img src="docs/screenshots/54b-siswa-nilai.png" width="200" alt="Nilai"> | <img src="docs/screenshots/55-siswa-tugas.png" width="200" alt="Tugas"> | <img src="docs/screenshots/56-siswa-keuangan.png" width="200" alt="Tagihan"> | <img src="docs/screenshots/61-daftar-akun.png" width="200" alt="Daftar akun siswa"> |
+
+### Ibadah & Hafalan Siswa (mobile)
+
+| Catat ibadah harian | Statistik ibadah | Setoran hafalan | Kirim laporan ke guru |
+|---|---|---|---|
+| <img src="docs/screenshots/51-ibadah-mutabaah.png" width="200" alt="Catat ibadah harian"> | <img src="docs/screenshots/52-ibadah-statistik.png" width="200" alt="Statistik ibadah"> | <img src="docs/screenshots/53-ibadah-hafalan.png" width="200" alt="Setoran hafalan"> | <img src="docs/screenshots/54-ibadah-kirim-ke-guru.png" width="200" alt="Kirim laporan ke guru"> |
+
+### Portal Orang Tua (mobile)
+
+| Portal orang tua | Tagihan anak |
+|---|---|
+| <img src="docs/screenshots/58-portal-orang-tua.png" width="200" alt="Portal orang tua"> | <img src="docs/screenshots/59-ortu-keuangan.png" width="200" alt="Tagihan anak"> |
+
+### Tema per Sekolah
+
+Setiap sekolah bisa punya warna, font, dan logo sendiri, diatur dari panel Damartek.
+
+| Login, tema Hijau Islami | Admin, tema Hijau Islami |
+|---|---|
+| <img src="docs/screenshots/tema-1-login-hijau-islami.png" alt="Login, tema Hijau Islami"> | <img src="docs/screenshots/tema-2-admin-hijau-islami.png" alt="Admin, tema Hijau Islami"> |
+
+| Admin, tema Zamrud | Orang tua, tema Navy |
+|---|---|
+| <img src="docs/screenshots/tema-4-admin-zamrud.png" alt="Admin, tema Zamrud"> | <img src="docs/screenshots/tema-5-orangtua-navy.png" alt="Orang tua, tema Navy"> |
+
+## Struktur folder
+
+| Folder / file | Isi |
+|---|---|
+| `*.php` (folder utama) | Halaman aplikasi |
+| `includes/` | Bootstrap, multi-tenant (`tenant.php`), tema, ibadah, modul akademik tambahan |
+| `views/` | Header, footer, layout portal siswa |
+| `assets/` | CSS, JS (PWA), ikon |
+| `config/config.example.php` | Contoh konfigurasi; salin menjadi `config/config.php` |
+| `database/schema.sql` | Skema awal |
+| `database/migrations/` | Migrasi SaaS, mutabaah & hafalan, tema, fitur proposal |
+| `docs/` | Panduan pasang, analisis fitur, riwayat pembaruan, screenshot |
+
+## Instalasi singkat
+
+1. Salin `config/config.example.php` menjadi `config/config.php`, lalu isi akun database. File ini sengaja tidak disimpan di GitHub.
+2. Buka aplikasi di browser. Tabel dibuat otomatis bila `auto_setup` aktif, atau impor `database/schema.sql` lalu file di `database/migrations/` secara berurutan.
+3. Login awal: `admin` / `Admin123!`. Segera ganti password ini.
+
+Panduan lengkap: [PANDUAN-SAAS](docs/PANDUAN-SAAS.md), [PANDUAN-TEMA](docs/PANDUAN-TEMA.md), [PANDUAN-FITUR-PROPOSAL](docs/PANDUAN-FITUR-PROPOSAL.md). Riwayat perubahan ada di [RIWAYAT-PEMBARUAN](docs/RIWAYAT-PEMBARUAN.md).
