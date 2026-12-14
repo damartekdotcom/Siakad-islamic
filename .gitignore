@@ -1,0 +1,9 @@
+config/config.php
+.env
+storage/*
+!storage/**/.gitkeep
+uploads/
+*.log
+*.zip
+*.bak*
+.trash/

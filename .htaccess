@@ -1,0 +1,31 @@
+# Portal sekolah penyewa: https://domain/s/{slug}/... memakai kode yang sama.
+# Contoh: /s/sdit-alfalah/login.php -> login.php dengan SIAKAD_TENANT=sdit-alfalah
+Options -Indexes
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Alamat utama sekolah.damartek.com disembunyikan: semua yang bukan /s/{alamat}/ dialihkan ke damartek.com.
+# (THE_REQUEST = permintaan asli, jadi aturan ini tidak mengenai penulisan ulang /s/ di bawah.)
+RewriteCond %{HTTP_HOST} ^(www\.)?sekolah\.damartek\.com$ [NC]
+RewriteCond %{THE_REQUEST} !\s/s/[a-z0-9][a-z0-9-]{1,40}(/|\s|\?) [NC]
+RewriteRule ^ https://damartek.com/ [R=302,L,QSD]
+RewriteRule ^s/([a-z0-9][a-z0-9-]{1,40})$ %{REQUEST_URI}/ [R=301,L]
+RewriteRule ^s/([a-z0-9][a-z0-9-]{1,40})/$ index.php [L,QSA,E=SIAKAD_TENANT:$1]
+RewriteRule ^s/([a-z0-9][a-z0-9-]{1,40})/(.+)$ $2 [L,QSA,E=SIAKAD_TENANT:$1]
+</IfModule>
+<FilesMatch "^(.*\.sql|.*\.md)$">
+Require all denied
+</FilesMatch>
+# PWA Sekolah Pintar: service worker & manifest selalu diperiksa ulang agar pembaruan cepat terpasang.
+<IfModule mod_mime.c>
+AddType application/manifest+json .webmanifest
+AddType application/json .json
+AddType image/x-icon .ico
+</IfModule>
+<IfModule mod_headers.c>
+# Izin fitur browser untuk aplikasi: kamera & lokasi (presensi), layar penuh; mikrofon & pembayaran tidak dipakai.
+Header always set Permissions-Policy "camera=(self), geolocation=(self), fullscreen=(self), microphone=(), payment=()"
+<FilesMatch "^(sw\.js|manifest\.json)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

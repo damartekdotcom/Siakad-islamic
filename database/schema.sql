@@ -1,0 +1,353 @@
+CREATE TABLE IF NOT EXISTS users (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(150) NOT NULL,
+ username VARCHAR(80) NOT NULL UNIQUE,
+ email VARCHAR(190) NULL UNIQUE,
+ password VARCHAR(255) NOT NULL,
+ role ENUM('super_admin','admin_tu','guru','guru_bk','bendahara','operator','staff','siswa','orang_tua','calon_siswa','vendor_kantin','kasir_kantin') NOT NULL DEFAULT 'siswa',
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ approval_status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'approved',
+ last_login_at DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS classes (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL,
+ major VARCHAR(100) NULL,
+ academic_year VARCHAR(20) NOT NULL DEFAULT '2026/2027',
+ homeroom_teacher VARCHAR(150) NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS students (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id INT UNSIGNED NULL,
+ nisn VARCHAR(30) NULL UNIQUE,
+ nis VARCHAR(30) NULL,
+ full_name VARCHAR(150) NOT NULL,
+ email VARCHAR(190) NULL,
+ gender ENUM('L','P') NULL,
+ birth_place VARCHAR(100) NULL,
+ birth_date DATE NULL,
+ blood_type VARCHAR(3) NULL,
+ class_id INT UNSIGNED NULL,
+ father_name VARCHAR(150) NULL,
+ mother_name VARCHAR(150) NULL,
+ parent_name VARCHAR(150) NULL,
+ parent_phone VARCHAR(30) NULL,
+ address TEXT NULL,
+ status ENUM('aktif','lulus','keluar','drop_out','pindah','nonaktif') NOT NULL DEFAULT 'aktif',
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_students_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+ CONSTRAINT fk_students_class FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS teachers (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id INT UNSIGNED NULL,
+ employee_no VARCHAR(50) NULL,
+ full_name VARCHAR(150) NOT NULL,
+ subject VARCHAR(120) NULL,
+ phone VARCHAR(30) NULL,
+ address TEXT NULL,
+ gender ENUM('L','P') NULL,
+ religion VARCHAR(50) NULL,
+ education VARCHAR(100) NULL,
+ status ENUM('aktif','keluar','dipecat','nonaktif') NOT NULL DEFAULT 'aktif',
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_teachers_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS subjects (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(120) NOT NULL,
+ subject_code VARCHAR(30) NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS schedules (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ class_id INT UNSIGNED NULL,
+ subject_id INT UNSIGNED NULL,
+ teacher_name VARCHAR(150) NULL,
+ day_name VARCHAR(15) NOT NULL,
+ start_time TIME NOT NULL,
+ end_time TIME NOT NULL,
+ room VARCHAR(50) NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_schedule_class FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE SET NULL,
+ CONSTRAINT fk_schedule_subject FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS attendance (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ student_id INT UNSIGNED NULL,
+ attendance_date DATE NOT NULL,
+ check_in TIME NULL,
+ status ENUM('hadir','terlambat','izin','sakit','alpa') NOT NULL DEFAULT 'hadir',
+ notes VARCHAR(255) NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_attendance_student FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE SET NULL,
+ UNIQUE KEY uniq_attendance_student_date (student_id, attendance_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS materials (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ title VARCHAR(200) NOT NULL,
+ subject_name VARCHAR(120) NULL,
+ class_name VARCHAR(100) NULL,
+ description TEXT NULL,
+ file_path VARCHAR(255) NULL,
+ image_path VARCHAR(255) NULL,
+ created_by INT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_materials_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS assignments (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ title VARCHAR(200) NOT NULL,
+ subject_name VARCHAR(120) NULL,
+ class_name VARCHAR(100) NULL,
+ description TEXT NULL,
+ due_date DATETIME NULL,
+ status ENUM('aktif','ditutup') NOT NULL DEFAULT 'aktif',
+ created_by INT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_assignments_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS exams (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ title VARCHAR(200) NOT NULL,
+ subject_name VARCHAR(120) NULL,
+ class_name VARCHAR(100) NULL,
+ start_at DATETIME NULL,
+ duration_minutes INT UNSIGNED NOT NULL DEFAULT 60,
+ status ENUM('draft','terjadwal','berlangsung','selesai') NOT NULL DEFAULT 'draft',
+ created_by INT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_exams_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS fee_types (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(120) NOT NULL,
+ amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+ period VARCHAR(30) NULL,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS invoices (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ student_id INT UNSIGNED NULL,
+ fee_type_id INT UNSIGNED NULL,
+ invoice_no VARCHAR(60) NOT NULL UNIQUE,
+ amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+ paid_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+ due_date DATE NULL,
+ status ENUM('belum_bayar','sebagian','lunas') NOT NULL DEFAULT 'belum_bayar',
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_invoice_student FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE SET NULL,
+ CONSTRAINT fk_invoice_fee FOREIGN KEY (fee_type_id) REFERENCES fee_types(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS payments (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ invoice_id BIGINT UNSIGNED NULL,
+ amount DECIMAL(14,2) NOT NULL,
+ method ENUM('tunai','transfer','tabungan') NOT NULL DEFAULT 'tunai',
+ reference_no VARCHAR(100) NULL,
+ paid_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ received_by INT UNSIGNED NULL,
+ CONSTRAINT fk_payment_invoice FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE SET NULL,
+ CONSTRAINT fk_payment_user FOREIGN KEY (received_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS announcements (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ title VARCHAR(200) NOT NULL,
+ body TEXT NOT NULL,
+ audience ENUM('semua','siswa','orang_tua','guru','calon_siswa') NOT NULL DEFAULT 'semua',
+ published_at DATETIME NULL,
+ created_by INT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_announcements_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id INT UNSIGNED NULL,
+ action VARCHAR(100) NOT NULL,
+ detail TEXT NULL,
+ ip_address VARCHAR(45) NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX idx_audit_created_at (created_at),
+ CONSTRAINT fk_audit_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS grades (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ student_id INT UNSIGNED NULL,
+ subject_name VARCHAR(120) NOT NULL,
+ assessment_name VARCHAR(120) NOT NULL,
+ score DECIMAL(5,2) NOT NULL DEFAULT 0,
+ semester VARCHAR(30) NULL,
+ teacher_name VARCHAR(150) NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_grades_student FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS counseling_cases (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ student_name VARCHAR(150) NOT NULL,
+ category VARCHAR(80) NOT NULL,
+ case_date DATE NOT NULL,
+ summary TEXT NULL,
+ follow_up VARCHAR(255) NULL,
+ status ENUM('baru','diproses','selesai') NOT NULL DEFAULT 'baru',
+ created_by INT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_counseling_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS savings (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ student_name VARCHAR(150) NOT NULL,
+ transaction_type ENUM('setor','tarik') NOT NULL DEFAULT 'setor',
+ amount DECIMAL(14,2) NOT NULL,
+ notes VARCHAR(255) NULL,
+ created_by INT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_savings_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS canteen_products (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(150) NOT NULL,
+ category VARCHAR(80) NULL,
+ price DECIMAL(14,2) NOT NULL DEFAULT 0,
+ stock INT NOT NULL DEFAULT 0,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS admissions (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ registration_no VARCHAR(60) NOT NULL UNIQUE,
+ full_name VARCHAR(150) NOT NULL,
+ origin_school VARCHAR(150) NULL,
+ parent_phone VARCHAR(30) NULL,
+ status ENUM('draft','diverifikasi','diterima','ditolak') NOT NULL DEFAULT 'draft',
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS library_books (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ title VARCHAR(200) NOT NULL,
+ author VARCHAR(150) NULL,
+ category VARCHAR(100) NULL,
+ stock INT UNSIGNED NOT NULL DEFAULT 0,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS extracurriculars (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(150) NOT NULL,
+ coach VARCHAR(150) NULL,
+ schedule_text VARCHAR(150) NULL,
+ status ENUM('aktif','nonaktif') NOT NULL DEFAULT 'aktif',
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS notifications (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ title VARCHAR(190) NOT NULL,
+ message TEXT NOT NULL,
+ type VARCHAR(40) NOT NULL DEFAULT 'input',
+ source_user_id INT UNSIGNED NULL,
+ target_user_id INT UNSIGNED NULL,
+ is_read TINYINT(1) NOT NULL DEFAULT 0,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX idx_notifications_read_created (is_read, created_at),
+ CONSTRAINT fk_notifications_user FOREIGN KEY (source_user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS school_settings (
+ id TINYINT UNSIGNED PRIMARY KEY,
+ school_name VARCHAR(190) NULL,
+ school_address TEXT NULL,
+ latitude DECIMAL(10,7) NULL,
+ longitude DECIMAL(10,7) NULL,
+ radius_m INT UNSIGNED NOT NULL DEFAULT 150,
+ vision TEXT NULL,
+ mission TEXT NULL,
+ school_logo VARCHAR(255) NULL,
+ principal_name VARCHAR(150) NULL,
+ school_phone VARCHAR(40) NULL,
+ school_email VARCHAR(190) NULL,
+ school_website VARCHAR(190) NULL,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO school_settings (id,school_name,radius_m) VALUES (1,'Sekolah',150);
+
+CREATE TABLE IF NOT EXISTS letter_settings (
+ setting_key VARCHAR(60) NOT NULL PRIMARY KEY,
+ setting_value TEXT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS letter_signatories (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(150) NOT NULL,
+ title VARCHAR(150) NOT NULL,
+ nip VARCHAR(40) NULL,
+ signature_path VARCHAR(255) NULL,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS letter_templates (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(120) NOT NULL,
+ code VARCHAR(12) NOT NULL,
+ subject VARCHAR(200) NULL,
+ body TEXT NULL,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS letters (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ direction ENUM('in','out') NOT NULL,
+ year SMALLINT UNSIGNED NOT NULL,
+ code VARCHAR(12) NOT NULL,
+ seq INT UNSIGNED NOT NULL,
+ number VARCHAR(80) NOT NULL,
+ letter_date DATE NOT NULL,
+ subject VARCHAR(220) NOT NULL,
+ party VARCHAR(200) NULL,
+ external_number VARCHAR(80) NULL,
+ attachment_note VARCHAR(120) NULL,
+ body MEDIUMTEXT NULL,
+ template_id INT UNSIGNED NULL,
+ student_id INT UNSIGNED NULL,
+ teacher_id INT UNSIGNED NULL,
+ signatory_id INT UNSIGNED NULL,
+ file_path VARCHAR(255) NULL,
+ file_mime VARCHAR(100) NULL,
+ disposition VARCHAR(255) NULL,
+ disposition_to INT UNSIGNED NULL,
+ disposition_status ENUM('baru','dibaca','selesai') NOT NULL DEFAULT 'baru',
+ disposition_note VARCHAR(255) NULL,
+ verify_token CHAR(32) NULL,
+ created_by INT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_letter_seq (direction, year, code, seq),
+ UNIQUE KEY uq_letter_token (verify_token),
+ KEY idx_letter_date (letter_date),
+ KEY idx_letter_dispo (disposition_to)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

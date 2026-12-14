@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.damartek.sekolah.twa",
+        "sha256_cert_fingerprints": ["15:43:39:1C:B8:2A:BE:49:24:17:3A:A8:3B:0F:19:16:F6:41:E4:BA:DC:10:66:9E:6E:7C:7A:4C:D3:F8:AD:DA"]
+      }
+    }]
